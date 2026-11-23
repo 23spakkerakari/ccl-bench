@@ -21,6 +21,7 @@ Against a server that is already up (e.g. the 2-node sbatch):
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import os
 import re
@@ -34,10 +35,10 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench import collect_traces  # noqa: E402
-from bench.common import (RunPaths, Setting, base_url, get_setting, hostname, load_config,  # noqa: E402
-                          new_run_id, num_prompts_for, run_dir_for, should_profile_point,
-                          wait_for_health)
+from bench import collect_traces, loadgen  # noqa: E402
+from bench.common import (LoadProfile, RunPaths, Setting, base_url, get_profile,  # noqa: E402
+                          get_setting, hostname, load_config, new_run_id, num_prompts_for,
+                          profiling_enabled, run_dir_for, should_profile_point, wait_for_health)
 
 COARSE_METRICS = (
     "vllm:num_requests_running", "vllm:num_requests_waiting", "vllm:kv_cache_usage_perc",
@@ -272,6 +273,73 @@ def run_point(setting: Setting, paths: RunPaths, url: str, concurrency: int, ind
 
 
 # ----------------------------------------------------------------------------
+# One variable-concurrency profile
+# ----------------------------------------------------------------------------
+def run_profile(setting: Setting, paths: RunPaths, url: str, profile: LoadProfile,
+                poller: CoarsePoller) -> dict:
+    """Like run_point, but concurrency follows the profile's phases within one measured run."""
+    cfg = setting.cfg
+    seed = int(cfg["dataset"].get("seed", 0))
+    label = profile.label
+    total_s = sum(p.duration_s for p in profile.phases)
+    print(f"\n=== {setting.name} | profile={profile.name} | levels={profile.levels} | "
+          f"{total_s:.0f}s ===", flush=True)
+
+    # Tokenize the prompts first, so a dataset/tokenizer problem fails before any GPU time is spent.
+    prompts = loadgen.load_prompts(cfg["dataset"]["path"], cfg["model"]["id"], seed)
+    if not prompts:
+        raise SystemExit(f"No usable prompts in {cfg['dataset']['path']}")
+
+    # 1. warm up EVERY level (not saved), so no TPU batch-bucket compile lands in the measured run
+    poller.point = f"{label}-warmup"
+    warm = int(cfg["sweep"].get("warmup_prompts", 0))
+    for i, c in enumerate(profile.levels if warm else []):
+        run_logged(bench_cmd(setting, url, c, max(warm, c), seed + 1000 + i, None),
+                   paths.logs / f"warmup_{label}_c{c}.log", tag="warmup")
+
+    # 2. fine-grained trace in its own short pass at the peak level (not saved)
+    trace_files: list[Path] = []
+    profiling = profiling_enabled(cfg)
+    if profiling:
+        poller.point = f"{label}-profile"
+        trace_files = profile_pass(setting, paths, url, profile.peak, seed + 2000, label)
+
+    # 3. measured run, no profiler attached: our load generator instead of `vllm bench serve`
+    requests_path = paths.bench / f"{label}.requests.jsonl"
+
+    def on_phase(i: int, ph) -> None:
+        poller.point = f"{label}-phase{i}"        # tags every /metrics scrape with the phase
+        print(f"    [measure] phase {i}: concurrency={ph.concurrency} for {ph.duration_s:.0f}s", flush=True)
+
+    t0 = time.time()
+    asyncio.run(loadgen.run_schedule(url, cfg["model"]["served_name"], prompts, profile.phases,
+                                     requests_path, bool(cfg["dataset"].get("ignore_eos", False)),
+                                     on_phase))
+    wall = time.time() - t0
+    poller.point = f"{label}-done"
+
+    # 4. run-level summary (the workload card reads the lens/num_prompts fields) + collect
+    recs = [json.loads(line) for line in open(requests_path)]
+    ok = [r for r in recs if r["ok"]]
+    bench = {"profile": profile.name, "settle_s": profile.settle_s,
+             "phases": [vars(p) for p in profile.phases], "duration": round(wall, 1),
+             "num_prompts": len(recs), "completed": len(ok), "failed": len(recs) - len(ok),
+             "input_lens": [r["in_tokens"] for r in ok], "output_lens": [r["out_tokens"] for r in ok],
+             "setting": setting.name, "platform": setting.platform, "chips": setting.chips,
+             "ep_impl": setting.ep_impl, "comm_impl": setting.comm_impl_label}
+    (paths.bench / f"{label}.json").write_text(json.dumps(bench))
+    for err in sorted({r.get("error", "no tokens received") for r in recs if not r["ok"]})[:3]:
+        print(f"    [measure] request error: {err}", file=sys.stderr)
+
+    ccl_dir = collect_traces.assemble_point(setting, paths, label, trace_files, profile)
+    print(f"[bench] {label}: {len(ok)} ok / {len(recs) - len(ok)} failed in {wall:.0f}s "
+          f"(per-phase numbers: python bench/analyze.py)")
+    return {"profile": profile.name, "num_prompts": len(recs), "completed": len(ok),
+            "failed": len(recs) - len(ok), "wall_s": round(wall, 1), "profiled": profiling,
+            "trace_files": len(trace_files), "ccl_dir": str(ccl_dir)}
+
+
+# ----------------------------------------------------------------------------
 # Main
 # ----------------------------------------------------------------------------
 def write_env_info(paths: RunPaths, setting: Setting, url: str) -> None:
@@ -294,11 +362,16 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=None)
     ap.add_argument("--launch-server", action="store_true", help="start/stop bench/launch_server.py locally")
     ap.add_argument("--concurrency", type=int, nargs="+", default=None, help="override sweep.max_concurrency")
+    ap.add_argument("--profile", nargs="+", default=None,
+                    help="run these variable-concurrency profiles (config `profiles:`) instead of the sweep")
     ap.add_argument("--server-timeout", type=float, default=3600)
     args = ap.parse_args()
+    if args.profile and args.concurrency:
+        ap.error("--profile and --concurrency are mutually exclusive")
 
     cfg = load_config(args.config)
     setting = get_setting(cfg, args.setting)
+    profiles = [get_profile(cfg, name) for name in args.profile or []]
     run_dir = Path(args.run_dir) if args.run_dir else run_dir_for(setting, args.run_id or new_run_id())
     paths = RunPaths(run_dir).make()
     url = base_url(args.host, args.port or int(setting.serving["port"]))
@@ -323,7 +396,10 @@ def main() -> int:
         poller = CoarsePoller(url, paths.coarse / "metrics.jsonl", float(cfg["profiling"]["coarse_interval_s"]))
         poller.start()
         summaries = []
-        for i, c in enumerate(args.concurrency or cfg["sweep"]["max_concurrency"]):
+        for profile in profiles:
+            summaries.append(run_profile(setting, paths, url, profile, poller))
+            (paths.root / "summary.json").write_text(json.dumps(summaries, indent=2))
+        for i, c in enumerate([] if profiles else args.concurrency or cfg["sweep"]["max_concurrency"]):
             summaries.append(run_point(setting, paths, url, int(c), i, poller))
             (paths.root / "summary.json").write_text(json.dumps(summaries, indent=2))
         poller.stop()

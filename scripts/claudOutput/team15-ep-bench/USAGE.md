@@ -31,6 +31,7 @@ python bench/prepare_data.py --data-dir $EPB_DATA_DIR   # --skip-model / --skip-
 |---|---|
 | 1 node, script starts/stops the server | `python bench/run_benchmark.py --setting gpu-ep4-allgather --launch-server` |
 | Quick smoke test | add `--concurrency 1 16` |
+| Variable concurrency within one run | add `--profile step-up` (phases under `profiles:` in the config; per-phase results in `analysis/phases.csv`) |
 | Perlmutter batch, 4 GPUs | `sbatch -A <acct> -N 1 slurm/perlmutter_ep.sbatch gpu-ep4-allgather` |
 | Perlmutter batch, 8 GPUs (2 nodes) | `sbatch -A <acct> -N 2 slurm/perlmutter_ep.sbatch gpu-ep8-allgather` |
 | All 4 GPU settings | `bash scripts/submit_all_gpu.sh <acct>` |

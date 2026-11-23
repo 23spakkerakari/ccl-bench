@@ -87,12 +87,57 @@ class Setting:
             return {"dp_replicate": n, "dp_shard": 1, "tp": 1, "pp": 1, "cp": 1, "ep": n}
         return {"dp_replicate": 1, "dp_shard": 1, "tp": n, "pp": 1, "cp": 1, "ep": n}
 
-    def workload_name(self, concurrency: int) -> str:
+    def workload_name(self, load: int | str) -> str:
+        """`load` is a fixed concurrency (int) or a load-profile label such as "vc-step-up"."""
         p = self.parallel_layout
         hw = "perlmutter" if self.platform == "gpu" else "tpu_v6e"
         tag = self.cfg.get("group_tag", "group_15")
         return (f"qwen3-30b-a3b-vllm-dp_{p['dp_replicate']}_tp_{p['tp']}_ep_{p['ep']}-"
-                f"{self.comm_impl_label}-c{concurrency}-{hw}-{tag}")
+                f"{self.comm_impl_label}-{load_label(load)}-{hw}-{tag}")
+
+
+def load_label(load: int | str) -> str:
+    return f"c{load}" if isinstance(load, int) else load
+
+
+# ----------------------------------------------------------------------------
+# Variable-concurrency load profiles
+# ----------------------------------------------------------------------------
+@dataclass
+class Phase:
+    concurrency: int
+    duration_s: float
+
+
+@dataclass
+class LoadProfile:
+    name: str
+    phases: list[Phase]
+    settle_s: float = 0.0
+
+    @property
+    def label(self) -> str:
+        # "vc-" keeps profile files apart from the fixed points, which analyze.py globs as c*.json
+        return f"vc-{self.name}"
+
+    @property
+    def levels(self) -> list[int]:
+        return sorted({p.concurrency for p in self.phases})
+
+    @property
+    def peak(self) -> int:
+        return max(self.levels)
+
+
+def get_profile(cfg: dict, name: str) -> LoadProfile:
+    profiles = cfg.get("profiles") or {}
+    if name not in profiles:
+        raise SystemExit(f"Unknown profile '{name}'. Choose from: {', '.join(profiles) or '(none defined)'}")
+    p = profiles[name]
+    phases = [Phase(int(x["concurrency"]), float(x["duration_s"])) for x in p.get("phases") or []]
+    if not phases or any(ph.concurrency < 1 or ph.duration_s <= 0 for ph in phases):
+        raise SystemExit(f"profile '{name}': needs at least one phase, each with concurrency >= 1 and duration_s > 0")
+    return LoadProfile(name, phases, float(p.get("settle_s", 0)))
 
 
 def get_setting(cfg: dict, name: str) -> Setting:

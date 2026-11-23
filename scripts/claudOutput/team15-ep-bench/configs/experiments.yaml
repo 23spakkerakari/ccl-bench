@@ -51,6 +51,17 @@ sweep:
   max_prompts: 1000
   warmup_prompts: 32                 # sent before each point, never profiled
 
+# Variable-concurrency runs (closed loop): `run_benchmark.py --profile <name>`.
+# Concurrency follows the phases in order within ONE measured run. Keep phases long
+# compared with a single request, or a phase holds too few complete requests.
+profiles:
+  step-up:
+    settle_s: 10                     # per-phase stats ignore requests sent in the first N s
+    phases:
+      - {concurrency: 8,  duration_s: 60}
+      - {concurrency: 64, duration_s: 60}
+      - {concurrency: 8,  duration_s: 60}
+
 # Logging granularity
 profiling:
   fine_grained_steps: 5              # profiler trace of the first N engine steps of each point

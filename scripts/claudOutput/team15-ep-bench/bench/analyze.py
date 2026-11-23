@@ -7,6 +7,7 @@
 
 Outputs (in <results_root>/analysis/):
     summary.csv                       one row per (setting, concurrency) point
+    phases.csv                        one row per phase of each variable-concurrency profile run
     pareto_points.csv                 points on each platform's frontier
     pareto_total.png                  user TPS vs system TPS (equal chip budget comparison)
     pareto_per_chip.png               user TPS vs system TPS / chip
@@ -24,6 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import statistics
 import subprocess
 import sys
@@ -107,6 +109,49 @@ def load_points(runs: list[Path]) -> pd.DataFrame:
                 "bench_file": str(f),
             })
     return pd.DataFrame(rows).sort_values(["setting", "concurrency"]) if rows else pd.DataFrame()
+
+
+def load_phases(runs: list[Path]) -> pd.DataFrame:
+    """One row per phase of every variable-concurrency profile run (bench/vc-*.json).
+
+    Latency comes from the per-request log, attributed to the phase a request was SENT in and
+    skipping each phase's settle window. System TPS is the server's own generated-token counter
+    over the whole phase (from the /metrics scrapes), so requests straddling a boundary are
+    counted where their tokens were actually produced.
+    """
+    key = "vllm:generation_tokens_total"
+    rows = []
+    for run in runs:
+        coarse_path = run / "coarse" / "metrics.jsonl"
+        coarse = [json.loads(line) for line in coarse_path.read_text().splitlines()] if coarse_path.exists() else []
+        for f in sorted((run / "bench").glob("vc-*.json")):
+            summ = json.loads(f.read_text())
+            req_path = f.with_name(f.stem + ".requests.jsonl")
+            req = pd.read_json(req_path, lines=True) if req_path.exists() else pd.DataFrame()
+            if req.empty:
+                continue
+            chips = int(summ.get("chips") or 0)
+            for i, ph in enumerate(summ["phases"]):
+                sent = req[req["phase"] == i]
+                g = sent[sent["ok"] & (sent["t_in_phase"] >= summ.get("settle_s", 0))]
+                ttft = 1000 * g["ttft_s"].astype(float)
+                tpot = (1000 * (g["e2e_s"] - g["ttft_s"]) / (g["out_tokens"] - 1).clip(lower=1)).astype(float)
+                scr = [c for c in coarse if c["point"] == f"{f.stem}-phase{i}" and key in c["metrics"]]
+                sys_tps = float("nan")
+                if len(scr) > 1 and scr[-1]["t"] > scr[0]["t"]:
+                    sys_tps = ((scr[-1]["metrics"][key]["sum"] - scr[0]["metrics"][key]["sum"])
+                               / (scr[-1]["t"] - scr[0]["t"]))
+                rows.append({
+                    "setting": summ.get("setting") or run.parent.name, "run": run.name,
+                    "profile": summ["profile"], "phase": i, "concurrency": ph["concurrency"],
+                    "duration_s": ph["duration_s"], "requests": len(g), "failed": int((~sent["ok"]).sum()),
+                    "user_tps": 1000.0 / tpot.median() if len(g) and tpot.median() > 0 else float("nan"),
+                    "system_tps": sys_tps,
+                    "system_tps_per_chip": sys_tps / chips if chips else float("nan"),
+                    "median_ttft_ms": ttft.median(), "p99_ttft_ms": ttft.quantile(0.99),
+                    "median_tpot_ms": tpot.median(), "p99_tpot_ms": tpot.quantile(0.99),
+                })
+    return pd.DataFrame(rows)
 
 
 # ----------------------------------------------------------------------------
@@ -236,7 +281,7 @@ def run_trace_metrics(runs: list[Path], ccl_bench: Path, timeout_s: int) -> pd.D
             if not (has_gpu or has_tpu):
                 continue
             row = {"setting": run.parent.name, "run": run.name, "trace_dir": d.name,
-                   "concurrency": int(d.name.split("-c")[-1].split("-")[0]) if "-c" in d.name else None}
+                   "concurrency": int(m.group(1)) if (m := re.search(r"-c(\d+)-", d.name)) else None}
             for metric in (GPU_TRACE_METRICS if has_gpu else TPU_TRACE_METRICS):
                 try:
                     p = subprocess.run([sys.executable, str(main_py), "--trace", str(d), "--metric", metric],
@@ -266,22 +311,30 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     runs = find_runs(root, args.all_runs)
     df = load_points(runs)
-    if df.empty:
-        print(f"No bench/c*.json results under {root}")
+    phases = load_phases(runs)
+    if df.empty and phases.empty:
+        print(f"No bench/c*.json or bench/vc-*.json results under {root}")
         return 1
 
-    df.to_csv(out / "summary.csv", index=False)
-    fronts = [plot_pareto(df, "system_tps", "System TPS (output tokens/s, all chips)", out / "pareto_total.png"),
-              plot_pareto(df, "system_tps_per_chip", "System TPS per chip (output tokens/s/chip)",
-                          out / "pareto_per_chip.png")]
-    pd.concat([f for f in fronts if len(f)]).to_csv(out / "pareto_points.csv", index=False)
-    plot_latency(df, out / "latency_vs_concurrency.png")
     for run in runs:
         plot_coarse(run, out / f"coarse_{run.parent.name}.png")
-
-    cols = ["setting", "concurrency", "user_tps", "system_tps", "system_tps_per_chip",
-            "median_ttft_ms", "p99_ttft_ms", "median_tpot_ms", "p99_tpot_ms", "failed"]
-    print(df[cols].to_string(index=False, float_format=lambda v: f"{v:,.1f}"))
+    fmt = {"index": False, "float_format": lambda v: f"{v:,.1f}"}
+    if not df.empty:
+        df.to_csv(out / "summary.csv", index=False)
+        fronts = [plot_pareto(df, "system_tps", "System TPS (output tokens/s, all chips)", out / "pareto_total.png"),
+                  plot_pareto(df, "system_tps_per_chip", "System TPS per chip (output tokens/s/chip)",
+                              out / "pareto_per_chip.png")]
+        pd.concat([f for f in fronts if len(f)]).to_csv(out / "pareto_points.csv", index=False)
+        plot_latency(df, out / "latency_vs_concurrency.png")
+        cols = ["setting", "concurrency", "user_tps", "system_tps", "system_tps_per_chip",
+                "median_ttft_ms", "p99_ttft_ms", "median_tpot_ms", "p99_tpot_ms", "failed"]
+        print(df[cols].to_string(**fmt))
+    if not phases.empty:
+        phases.to_csv(out / "phases.csv", index=False)
+        cols = ["setting", "profile", "phase", "concurrency", "requests", "user_tps", "system_tps",
+                "median_ttft_ms", "p99_ttft_ms", "median_tpot_ms", "p99_tpot_ms", "failed"]
+        print("\nVariable-concurrency profiles, per phase:")
+        print(phases[cols].to_string(**fmt))
 
     if args.trace_metrics:
         tm = run_trace_metrics(runs, Path(args.ccl_bench_dir), args.metric_timeout)

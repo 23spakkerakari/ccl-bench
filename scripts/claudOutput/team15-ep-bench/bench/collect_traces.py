@@ -33,7 +33,8 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench.common import RunPaths, Setting, get_setting, load_config  # noqa: E402
+from bench.common import (LoadProfile, RunPaths, Setting, get_setting, load_config,  # noqa: E402
+                          load_label)
 
 _RANK_RE = [re.compile(r"(?:^|_)ep(\d+)(?:_|\.)"), re.compile(r"(?:^|_)dp(\d+)(?:_|\.)"),
             re.compile(r"(?:^|_)rank(\d+)(?:_|\.)")]
@@ -184,9 +185,17 @@ def platform_versions(setting: Setting) -> dict:
     return v
 
 
-def write_workload_card(out_dir: Path, setting: Setting, concurrency: int, bench: dict | None,
-                        trace_files: list[Path]) -> Path:
+def write_workload_card(out_dir: Path, setting: Setting, concurrency: int | str, bench: dict | None,
+                        trace_files: list[Path], profile: LoadProfile | None = None) -> Path:
     cfg, srv = setting.cfg, setting.serving
+    if profile is not None:
+        sched = " -> ".join(f"{p.concurrency} for {p.duration_s:g}s" for p in profile.phases)
+        load_desc = (f"closed loop with variable concurrency (profile '{profile.name}': {sched}). "
+                     f"Trace = first {{n}} engine steps of a separate pass at the peak concurrency "
+                     f"({profile.peak})")
+        concurrency = profile.peak
+    else:
+        load_desc = f"closed loop at max_concurrency={concurrency}. Trace = first {{n}} engine steps of this point"
     ver = platform_versions(setting)
     n_steps = int(cfg["profiling"]["fine_grained_steps"])
     gpu = setting.platform == "gpu"
@@ -202,8 +211,8 @@ def write_workload_card(out_dir: Path, setting: Setting, concurrency: int, bench
         "description": (
             f"vLLM online serving of {cfg['model']['id']} on {setting.chips}x "
             f"{'NVIDIA A100 (Perlmutter)' if gpu else 'TPU v6e'}; EP={setting.chips} via "
-            f"{setting.comm_impl_label} ({setting.ep_impl}); ShareGPT V3, closed loop at "
-            f"max_concurrency={concurrency}. Trace = first {n_steps} engine steps of this point "
+            f"{setting.comm_impl_label} ({setting.ep_impl}); ShareGPT V3, "
+            f"{load_desc.format(n=n_steps)} "
             f"(after warmup); serving/ holds the full-run latency results and /metrics scrapes."),
         "hf_url": f"https://huggingface.co/{cfg['model']['id']}",
         "trace_url": str(out_dir.resolve()),
@@ -273,9 +282,11 @@ def write_workload_card(out_dir: Path, setting: Setting, concurrency: int, bench
 # ----------------------------------------------------------------------------
 # Entry point used by run_benchmark.py
 # ----------------------------------------------------------------------------
-def assemble_point(setting: Setting, paths: RunPaths, concurrency: int,
-                   trace_files: list[Path]) -> Path:
-    out_dir = paths.ccl / setting.workload_name(concurrency)
+def assemble_point(setting: Setting, paths: RunPaths, load: int | str,
+                   trace_files: list[Path], profile: LoadProfile | None = None) -> Path:
+    """`load` is a fixed concurrency, or a profile label (then pass `profile` too)."""
+    label = load_label(load)
+    out_dir = paths.ccl / setting.workload_name(load)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "serving").mkdir(exist_ok=True)
 
@@ -283,21 +294,24 @@ def assemble_point(setting: Setting, paths: RunPaths, concurrency: int,
     if trace_files:
         written = (collect_gpu if setting.platform == "gpu" else collect_tpu)(trace_files, out_dir)
 
-    bench_path = paths.bench / f"c{concurrency}.json"
+    bench_path = paths.bench / f"{label}.json"
     bench = None
     if bench_path.exists():
         shutil.copy2(bench_path, out_dir / "serving" / "bench.json")
         bench = json.loads(bench_path.read_text())
+    requests_path = paths.bench / f"{label}.requests.jsonl"      # per-request log, profiles only
+    if requests_path.exists():
+        shutil.copy2(requests_path, out_dir / "serving" / "requests.jsonl")
 
     coarse = paths.coarse / "metrics.jsonl"
     if coarse.exists():
         with open(coarse) as src, open(out_dir / "serving" / "coarse.jsonl", "w") as dst:
             for line in src:
-                if f'"point": "c{concurrency}"' in line:
+                if f'"point": "{label}"' in line or f'"point": "{label}-phase' in line:
                     dst.write(line)
 
-    card = write_workload_card(out_dir, setting, concurrency, bench, written)
-    print(f"[collect] c{concurrency}: {len(written)} trace file(s) + card -> {card.parent}")
+    card = write_workload_card(out_dir, setting, load, bench, written, profile)
+    print(f"[collect] {label}: {len(written)} trace file(s) + card -> {card.parent}")
     return out_dir
 
 
