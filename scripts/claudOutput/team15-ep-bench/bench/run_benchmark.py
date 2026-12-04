@@ -124,6 +124,19 @@ class StepWatcher(threading.Thread):
         self.stopped.set()
 
 
+def wait_for_engine_activity(url: str, client: threading.Thread, timeout_s: float = 600) -> None:
+    """Block until the engine step counter moves (or the client exits / times out)."""
+    baseline = engine_steps(url)
+    deadline = time.time() + timeout_s
+    while client.is_alive() and time.time() < deadline:
+        try:
+            if engine_steps(url) > baseline:
+                return
+        except requests.RequestException:
+            pass
+        time.sleep(0.02)
+
+
 def start_profile(url: str, prefix: str | None) -> None:
     body = {"profile_prefix": prefix} if prefix else None
     r = requests.post(f"{url}/start_profile", json=body, timeout=120)
@@ -200,16 +213,23 @@ def profile_pass(setting: Setting, paths: RunPaths, url: str, concurrency: int, 
     n_steps = int(cfg["profiling"]["fine_grained_steps"])
     n_prompts = max(2 * concurrency, 8)   # enough work to cover N steps at this load
     tpu_before = collect_traces.tpu_sessions(paths) if setting.platform == "tpu" else set()
+    cmd = bench_cmd(setting, url, concurrency, n_prompts, seed, None)
+    log = paths.logs / f"profile_{label}.log"
     watcher = None
     if setting.platform == "gpu":
         start_profile(url, prefix=label)          # worker auto-stops after max_iterations
+        run_logged(cmd, log, tag="profile")
     else:
+        # TPU traces everything between start and stop, so start only once the client's
+        # requests reach the engine; otherwise the trace opens with seconds of idle time
+        # (CLI start-up, tokenizer and dataset load).
+        client = threading.Thread(target=run_logged, args=(cmd, log, "profile"), daemon=True)
+        client.start()
+        wait_for_engine_activity(url, client)
         start_profile(url, prefix=None)           # TPU parses the prefix as profiler options
         watcher = StepWatcher(url, n_steps)
         watcher.start()
-
-    run_logged(bench_cmd(setting, url, concurrency, n_prompts, seed, None),
-               paths.logs / f"profile_{label}.log", tag="profile")
+        client.join()
 
     if watcher is not None:
         watcher.stopped.wait(timeout=30)

@@ -54,7 +54,17 @@ First time on real hardware, do a short smoke run: `--concurrency 1 16`.
 ```bash
 python bench/analyze.py                    # tables + Pareto + latency + coarse plots
 python bench/analyze.py --trace-metrics    # also runs CCL-Bench tools on every trace dir
+python bench/tpu_trace_metrics.py <ccl dir> # TPU metrics for one trace dir, with diagnostics
 ```
+TPU trace dirs get the same metric names as GPU, but computed by `bench/tpu_trace_metrics.py`: the stock
+CCL-Bench TPU paths look for a `$core.py:331 step` event (another vLLM version's line number) and count
+nested device rows several times. Known limits:
+- Communication inside a Pallas kernel (the fused EP kernel's remote-copy dispatch/combine) is not a
+  separate XLA op, so the profiler can't see it. For that setting `communication_fraction` and
+  `total_communication_time` only cover the remaining XLA collectives, all-to-all bandwidth is `nan`,
+  and the kernel's time (communication included) counts as compute and shows up in `moe_fraction`.
+- `bandwidth_utilization_*` is the median effective bandwidth in GB/s, not a fraction of peak (same as
+  the GPU tool).
 
 ## 3. What a run does
 
@@ -103,6 +113,7 @@ total (equal chip budget) and per-chip frontiers, with a Pareto frontier per pla
 | `bench/run_benchmark.py` | client driver: warmup, 5-step trace, coarse scraping, sweep |
 | `bench/collect_traces.py` | raw traces → CCL-Bench dirs + workload cards (re-runnable by hand) |
 | `bench/analyze.py` | summary CSV, Pareto/latency/coarse plots, CCL-Bench metrics |
+| `bench/tpu_trace_metrics.py` | the CCL-Bench GPU metrics, computed correctly on vLLM-TPU (XProf) traces |
 | `slurm/perlmutter_ep.sbatch` | 1- or 2-node Perlmutter job (server per node + client) |
 
 ## 5. Open issues — please read before collecting data

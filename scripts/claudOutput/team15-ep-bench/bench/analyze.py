@@ -14,6 +14,7 @@ Outputs (in <results_root>/analysis/):
     latency_vs_concurrency.png        TTFT p50/p99 and TPOT p50 per setting
     coarse_<setting>.png              KV-cache usage and running/waiting requests over time
     trace_metrics.csv                 (with --trace-metrics) CCL-Bench metrics per trace dir
+                                      (TPU dirs: same metric names, via bench/tpu_trace_metrics.py)
 
 Definitions
     user TPS   = 1000 / median TPOT (ms)      decode tokens/s seen by one user
@@ -37,6 +38,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bench.tpu_trace_metrics import tpu_metrics  # noqa: E402
+
 # Validated categorical slots (dataviz reference palette, light mode), fixed order.
 SERIES_COLORS = {
     ("4", "allgather"): "#2a78d6",   # blue
@@ -53,12 +57,9 @@ GPU_TRACE_METRICS = [
     "bandwidth_utilization_allgather_group_6", "bandwidth_utilization_alltoall_group_6",
     "collective_vol_total_gb", "ttft", "tpot",
 ]
-TPU_TRACE_METRICS = [
-    "avg_step_time", "communication_fraction", "moe_fraction", "total_communication_time",
-    "total_kernel_time", "compute_comm_overlap", "load_imbalance_ratio", "dominant_kernel_concentration", 
-    "bandwidth_utilization_allgather_group_6", "bandwidth_utilization_alltoall_group_6",
-    "comm_kernel_breakdown_tpu", "collective_vol_total_gb", "ttft", "tpot",
-]
+# TPU trace dirs: the GPU metric names are computed by bench/tpu_trace_metrics.py (the stock
+# CCL-Bench TPU paths miscount these traces); only these tools are run from CCL-Bench.
+TPU_CCL_TOOLS = ["comm_kernel_breakdown_tpu"]
 
 
 # ----------------------------------------------------------------------------
@@ -271,6 +272,16 @@ def plot_coarse(run: Path, out: Path) -> None:
 # ----------------------------------------------------------------------------
 # CCL-Bench trace metrics
 # ----------------------------------------------------------------------------
+def _ccl_tool(main_py: Path, d: Path, metric: str, timeout_s: int) -> str:
+    try:
+        p = subprocess.run([sys.executable, str(main_py), "--trace", str(d), "--metric", metric],
+                           capture_output=True, text=True, timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        return "ERR: timeout"
+    lines = [ln for ln in p.stdout.strip().splitlines() if ln.strip()]
+    return lines[-1] if p.returncode == 0 and lines else f"ERR: {p.stderr.strip()[-200:]}"
+
+
 def run_trace_metrics(runs: list[Path], ccl_bench: Path, timeout_s: int) -> pd.DataFrame:
     main_py = ccl_bench / "tools" / "main.py"
     if not main_py.exists():
@@ -284,15 +295,21 @@ def run_trace_metrics(runs: list[Path], ccl_bench: Path, timeout_s: int) -> pd.D
                 continue
             row = {"setting": run.parent.name, "run": run.name, "trace_dir": d.name,
                    "concurrency": int(m.group(1)) if (m := re.search(r"-c(\d+)-", d.name)) else None}
-            for metric in (GPU_TRACE_METRICS if has_gpu else TPU_TRACE_METRICS):
+            if has_gpu:
+                for metric in GPU_TRACE_METRICS:
+                    row[metric] = _ccl_tool(main_py, d, metric, timeout_s)
+                    print(f"  {d.name} {metric}: {row[metric]}")
+            else:
                 try:
-                    p = subprocess.run([sys.executable, str(main_py), "--trace", str(d), "--metric", metric],
-                                       capture_output=True, text=True, timeout=timeout_s)
-                    lines = [ln for ln in p.stdout.strip().splitlines() if ln.strip()]
-                    row[metric] = lines[-1] if p.returncode == 0 and lines else f"ERR: {p.stderr.strip()[-200:]}"
-                except subprocess.TimeoutExpired:
-                    row[metric] = "ERR: timeout"
-                print(f"  {d.name} {metric}: {row[metric]}")
+                    metrics, diag = tpu_metrics(d)
+                    row.update(metrics)
+                    row["tpu_step_source"] = diag["step_source"]
+                except Exception as e:  # noqa: BLE001
+                    row.update({m: f"ERR: {e}" for m in GPU_TRACE_METRICS})
+                for metric in TPU_CCL_TOOLS:
+                    row[metric] = _ccl_tool(main_py, d, metric, timeout_s)
+                for metric in GPU_TRACE_METRICS + TPU_CCL_TOOLS + ["tpu_step_source"]:
+                    print(f"  {d.name} {metric}: {row.get(metric)}")
             rows.append(row)
     return pd.DataFrame(rows)
 
