@@ -59,7 +59,7 @@ profiles:
     settle_s: 10                     # per-phase stats ignore requests sent in the first N s
     phases:
       - {concurrency: 8,  duration_s: 60}
-      - {concurrency: 64, duration_s: 60}
+      - {concurrency: 256, duration_s: 60}
       - {concurrency: 8,  duration_s: 60}
 
 # Logging granularity
