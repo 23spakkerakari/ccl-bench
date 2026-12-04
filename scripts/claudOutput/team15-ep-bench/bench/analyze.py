@@ -54,8 +54,10 @@ GPU_TRACE_METRICS = [
     "collective_vol_total_gb", "ttft", "tpot",
 ]
 TPU_TRACE_METRICS = [
-    "avg_step_time", "communication_fraction", "total_communication_time", "compute_comm_overlap",
-    "dominant_kernel_concentration", "comm_kernel_breakdown_tpu", "collective_vol_total_gb", "ttft", "tpot",
+    "avg_step_time", "communication_fraction", "moe_fraction", "total_communication_time",
+    "total_kernel_time", "compute_comm_overlap", "load_imbalance_ratio", "dominant_kernel_concentration", 
+    "bandwidth_utilization_allgather_group_6", "bandwidth_utilization_alltoall_group_6",
+    "comm_kernel_breakdown_tpu", "collective_vol_total_gb", "ttft", "tpot",
 ]
 
 

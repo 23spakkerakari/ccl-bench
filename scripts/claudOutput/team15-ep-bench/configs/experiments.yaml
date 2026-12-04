@@ -79,7 +79,7 @@ ep_impl:
       #   pplx and naive were removed (vLLM silently falls back to allgather!),
       #   DeepEP requires Hopper+, flashinfer_nvlink_* targets MNNVL systems.
       # Set this deliberately once you've agreed on a choice with Eric.
-      all2all_backend: null
+      all2all_backend: deepep_high_throughput
   tpu:
     allgather:
       env: {USE_MOE_EP_KERNEL: "0"}    # GMM_EP: all-gather tokens + reduce-scatter
@@ -101,7 +101,7 @@ settings:
 # TPU attention layout. false = TP attention (tpu-inference default). true =
 # DP attention like the GPU runs (attn_dp_size = chips), for layout parity.
 tpu:
-  attn_dp: false
+  attn_dp: true
 
 contributor: "Team 15 (Kevin Peng, Raymond Lin, Ty Galasinski, Aaron Gao)"
 contact: ""
