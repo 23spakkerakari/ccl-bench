@@ -65,7 +65,7 @@ profiles:
 # Logging granularity
 profiling:
   fine_grained_steps: 5              # profiler trace of the first N engine steps of each point
-  profile_points: all                # all | first | none | [list of concurrencies]
+  profile_points: all                 # all | first | none | [list of concurrencies]
   coarse_interval_s: 1.0             # /metrics scrape period for the whole run
   record_shapes: true                # tensor shapes in kineto (message sizes for bandwidth tools)
 
@@ -75,11 +75,7 @@ ep_impl:
     allgather:
       all2all_backend: allgather_reducescatter
     alltoall:
-      # !!! No A100-compatible all-to-all backend exists in vLLM 0.32:
-      #   pplx and naive were removed (vLLM silently falls back to allgather!),
-      #   DeepEP requires Hopper+, flashinfer_nvlink_* targets MNNVL systems.
-      # Set this deliberately once you've agreed on a choice with Eric.
-      all2all_backend: deepep_high_throughput
+      all2all_backend: nccl_alltoall
   tpu:
     allgather:
       env: {USE_MOE_EP_KERNEL: "0"}    # GMM_EP: all-gather tokens + reduce-scatter

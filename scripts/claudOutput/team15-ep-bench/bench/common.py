@@ -254,6 +254,8 @@ def build_server_command(setting: Setting, paths: RunPaths, node_rank: int = 0,
         argv += ["--tensor-parallel-size", "1",
                  "--data-parallel-size", str(setting.chips),
                  "--all2all-backend", backend]
+        # if backend == "nccl_alltoall":
+        argv += ["--enforce-eager"]  # host sync in dispatch can't be CUDA-graph captured
         if setting.nodes > 1:
             if not head_addr:
                 raise SystemExit(f"{setting.name} spans {setting.nodes} nodes: pass --head-addr")
