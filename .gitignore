@@ -113,4 +113,9 @@ utility_calculation*
 tpu_scaleup_utility
 cluster_performance_sweep
 trace_collection_bad
-scripts/claudOutput/team15-ep-bench/results/*
+scripts/claudOutput/team15-ep-bench/results/*scripts/moe_group15/dataset.json
+scripts/claudOutput/team15-ep-bench/slurm-*.out
+slurm-*.out
+*.log
+*.bak
+nccl-tests/

@@ -145,6 +145,7 @@ if [[ "$PLATFORM" == "gpu" ]]; then
   # FlashInfer precompiled kernels (avoids JIT at server start); non-fatal.
   vllm download-kernels || warn "'vllm download-kernels' failed — vLLM will JIT FlashInfer kernels at startup instead."
   python -m pip install nvtx
+  python "${SCRIPT_DIR}/scripts/patch_vllm_nccl_a2a.py"   # adds --all2all-backend nccl_alltoall (A100 only)
 else
   python -m pip install "vllm-tpu==${VLLM_TPU_VERSION}"
   # xprof converts the JAX profiler's xplane.pb into Chrome-trace JSON for CCL-Bench.
