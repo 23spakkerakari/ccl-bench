@@ -119,3 +119,4 @@ slurm-*.out
 *.log
 *.bak
 nccl-tests/
+scripts/claudOutput/team15-ep-bench/results/*

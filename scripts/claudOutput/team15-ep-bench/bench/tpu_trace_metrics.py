@@ -19,7 +19,8 @@ their whole in-flight window, the analogue of an NCCL kernel running beside comp
 Communication done inside Pallas kernels (e.g. the fused EP kernel) is not visible as an XLA
 collective and is counted as compute; moe_fraction does see those kernels.
 
-    python bench/tpu_trace_metrics.py <ccl trace dir | .trace.json> [--json]
+    python bench/tpu_trace_metrics.py <results root> [--out trace_metrics.csv]
+    python bench/tpu_trace_metrics.py <single trace dir | .trace.json>
 
 Units match the GPU tools: seconds for times, percent for fractions, GB (1e9) for volume,
 GB/s (median effective bandwidth) for the bandwidth_utilization_* metrics.
@@ -28,6 +29,7 @@ GB/s (median effective bandwidth) for the bandwidth_utilization_* metrics.
 from __future__ import annotations
 
 import argparse
+import csv
 import bisect
 import gzip
 import json
@@ -92,8 +94,11 @@ class Collective:
 def trace_files(path: Path) -> list[Path]:
     if path.is_file():
         return [path]
-    return (sorted(path.glob("*.trace.json")) or sorted(path.glob("*.trace.json.gz"))
-            or sorted(path.glob("xplane/*.trace.json.gz")))
+    files = set(path.glob("*.trace.json"))
+    files.update(path.glob("*.trace.json.gz"))
+    files.update(path.glob("xplane/*.trace.json"))
+    files.update(path.glob("xplane/*.trace.json.gz"))
+    return sorted(files)
 
 
 def _load_events(path: Path) -> list:
@@ -393,20 +398,108 @@ def tpu_metrics(trace: str | Path) -> tuple[dict, dict]:
     return metrics, diag
 
 
+def discover_trace_dirs(root: Path) -> list[Path]:
+    """Find every directory containing TPU trace files, including nested xplane/ layouts.
+
+    Files directly inside a directory and files inside its xplane/ child are treated as
+    one trace, matching the layout produced by CCL-Bench.
+    """
+    if root.is_file():
+        return [root]
+    if not root.is_dir():
+        raise FileNotFoundError(f"trace root does not exist: {root}")
+
+    dirs: set[Path] = set()
+    for pattern in ("*.trace.json", "*.trace.json.gz"):
+        for path in root.rglob(pattern):
+            parent = path.parent.parent if path.parent.name == "xplane" else path.parent
+            dirs.add(parent)
+    return sorted(dirs)
+
+
+def _trace_row(trace: Path, root: Path) -> dict:
+    """Analyze one trace and return a flat CSV-ready row."""
+    if root.is_file():
+        rel = Path(root.name)
+        trace_label = str(root)
+        parent_parts = []
+    else:
+        rel = trace.relative_to(root)
+        trace_label = str(rel)
+        parent_parts = list(rel.parts[:-1])
+
+    row = {
+        "trace": trace_label,
+        "setting": parent_parts[0] if len(parent_parts) >= 2 else "",
+        "run": parent_parts[1] if len(parent_parts) >= 2 else (parent_parts[0] if parent_parts else ""),
+        "trace_dir": trace.name if trace.is_dir() else trace.name,
+        "concurrency": None,
+    }
+    m = re.search(r"-c(\d+)-", trace.name)
+    if m:
+        row["concurrency"] = int(m.group(1))
+
+    try:
+        metrics, diag = tpu_metrics(trace)
+        row.update(metrics)
+        row["tpu_step_source"] = diag.get("step_source", "")
+        row["devices"] = diag.get("devices")
+        row["trace_files"] = ";".join(diag.get("trace_files", []))
+        row["steps_per_device"] = ";".join(map(str, diag.get("steps_per_device", [])))
+        row["collectives_dev0"] = json.dumps(diag.get("collectives_dev0", {}), sort_keys=True)
+        row["top_categories"] = json.dumps(diag.get("top_categories", {}), sort_keys=True)
+        row["error"] = ""
+    except Exception as exc:  # keep processing the remaining traces
+        row.update({metric: f"ERR: {exc}" for metric in METRICS})
+        row.update({"tpu_step_source": "", "devices": None, "trace_files": "",
+                    "steps_per_device": "", "collectives_dev0": "", "top_categories": "",
+                    "error": str(exc)})
+    return row
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("trace", help="CCL trace dir (with <host>.trace.json) or a .trace.json file")
-    ap.add_argument("--json", action="store_true", help="print metrics + diagnostics as JSON")
+    ap.add_argument("trace_root", nargs="?", default=".",
+                    help="root directory to scan recursively, or one .trace.json[.gz] file")
+    ap.add_argument("--filename", "--out", dest="filename", default="trace_metrics.csv",
+                    help="output CSV path (default: trace_metrics.csv)")
+    ap.add_argument("--json", action="store_true", help="also print all rows as JSON")
     args = ap.parse_args()
-    metrics, diag = tpu_metrics(args.trace)
+
+    root = Path(args.trace_root).expanduser().resolve()
+    traces = discover_trace_dirs(root)
+    if not traces:
+        print(f"No *.trace.json or *.trace.json.gz files found under {root}", file=sys.stderr)
+        return 1
+
+    rows = []
+    for i, trace in enumerate(traces, 1):
+        label = str(trace if root.is_file() else trace.relative_to(root))
+        print(f"[{i}/{len(traces)}] Analyzing {label}...", flush=True)
+        row = _trace_row(trace, root)
+        rows.append(row)
+        if row.get("error"):
+            print(f"  ERROR: {row['error']}", flush=True)
+        else:
+            print(f"  devices={row.get('devices')} step_source={row.get('tpu_step_source')}", flush=True)
+
+    # Stable columns: identifiers/diagnostics first, then the same metric order for every row.
+    metadata = ["trace", "setting", "run", "trace_dir", "concurrency"]
+    diagnostics = ["devices", "trace_files", "tpu_step_source", "steps_per_device",
+                   "collectives_dev0", "top_categories", "error"]
+    fields = metadata + METRICS + diagnostics
+    out = Path(args.filename).expanduser()
+    if not out.is_absolute():
+        out = Path.cwd() / out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+
+    print(f"\nWrote {len(rows)} trace rows to {out}")
     if args.json:
-        print(json.dumps({"metrics": metrics, "diagnostics": diag}, indent=2, default=str))
-        return 0
-    for k, v in metrics.items():
-        print(f"{k}: {v}")
-    print("\ndiagnostics:")
-    for k, v in diag.items():
-        print(f"  {k}: {v}")
+        print(json.dumps(rows, indent=2, default=str))
     return 0
 
 
