@@ -1,0 +1,9 @@
+# Written by setup_env.sh on 2026-12-03T21:23:23-08:00. Sourced by activate_env.sh.
+EPB_PLATFORM="gpu"
+EPB_ENV_PREFIX="/pscratch/sd/t/tog4/envs/ep-bench"
+EPB_DATA_ROOT="/pscratch/sd/t/tog4/ep-bench"
+EPB_HF_HOME="/pscratch/sd/t/tog4/ep-bench/huggingface"
+EPB_DATA_DIR="/pscratch/sd/t/tog4/ep-bench/data"
+EPB_RESULTS_DIR="/pscratch/sd/t/tog4/ep-bench/results"
+EPB_CCL_BENCH_DIR="/pscratch/sd/t/tog4/ccl-bench/scripts/claudOutput/team15-ep-bench/third_party/ccl-bench"
+EPB_CONDA_ROOT_HINT=""

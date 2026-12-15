@@ -1,0 +1,2 @@
+[activate] gpu env /pscratch/sd/t/tog4/envs/ep-bench | HF_HOME=/pscratch/sd/t/tog4/ep-bench/huggingface | results -> /pscratch/sd/t/tog4/ep-bench/results
+[2026-12-13T17:48:26.798] error: *** JOB 63117788 ON nid004465 CANCELLED AT 2026-12-13T17:48:26 DUE TO TIME LIMIT ***

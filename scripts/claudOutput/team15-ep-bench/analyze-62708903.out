@@ -1,0 +1,365 @@
+[activate] gpu env /pscratch/sd/t/tog4/envs/ep-bench | HF_HOME=/pscratch/sd/t/tog4/ep-bench/huggingface | results -> /pscratch/sd/t/tog4/ep-bench/results
+          setting  concurrency  user_tps  system_tps  system_tps_per_chip  median_ttft_ms  p99_ttft_ms  median_tpot_ms  p99_tpot_ms  failed
+gpu-ep4-allgather            1      13.5        13.3                  3.3           155.5        179.7            74.3         78.4       0
+gpu-ep4-allgather            2      13.3        26.2                  6.5           157.0        168.3            75.1         79.6       0
+gpu-ep4-allgather            4      12.3        47.1                 11.8           165.7        680.3            81.4         85.8       0
+gpu-ep4-allgather            8      12.2        86.3                 21.6           248.2        265.6            82.1         88.1       0
+gpu-ep4-allgather           16      12.1       136.1                 34.0           248.6        268.6            82.6         88.7       0
+gpu-ep4-allgather           32      12.0       323.8                 80.9           250.0        269.5            83.5         88.9       0
+gpu-ep4-allgather           64      11.8       596.4                149.1           255.5        464.0            84.7         88.0       0
+gpu-ep4-allgather          128      11.9       902.4                225.6           252.4        790.6            84.0         86.7       0
+gpu-ep4-allgather          256      11.7     1,168.2                292.1           258.0      1,261.3            85.4        113.5       0
+ gpu-ep4-alltoall            1       8.6         8.5                  2.1           212.8        224.7           116.5        121.1       0
+ gpu-ep4-alltoall            2       8.6        17.0                  4.3           233.6        245.5           116.3        117.7       0
+ gpu-ep4-alltoall            4       8.4        32.1                  8.0           239.2        372.6           118.5        122.8       0
+ gpu-ep4-alltoall            8       8.3        58.7                 14.7           360.8        374.1           120.7        123.3       0
+ gpu-ep4-alltoall           16       8.3        93.3                 23.3           362.0        546.4           120.6        122.4       0
+ gpu-ep4-alltoall           32       8.3       225.1                 56.3           363.4        384.4           121.1        127.1       0
+ gpu-ep4-alltoall           64       8.3       416.2                104.0           364.0        446.9           121.2        125.4       0
+ gpu-ep4-alltoall          128       8.2       610.1                152.5           367.9      1,153.1           122.3        134.0       0
+ gpu-ep4-alltoall          256       8.1       790.9                197.7           371.3      3,187.1           123.3        156.9       0
+gpu-ep8-allgather            4      12.0        45.6                  5.7           190.6        320.2            83.3         87.0       0
+gpu-ep8-allgather            8      11.1        79.4                  9.9           224.2        351.1            90.0         93.9       0
+gpu-ep8-allgather           16      10.3       118.7                 14.8           302.5        824.6            97.4        101.6       0
+gpu-ep8-allgather           32      10.2       279.3                 34.9           314.9        810.3            98.4        101.2       0
+gpu-ep8-allgather           64       9.8       496.1                 62.0           336.0      1,465.7           101.6        117.8       0
+gpu-ep8-allgather          128       9.3       738.2                 92.3           361.6      2,858.9           107.3        228.2       0
+gpu-ep8-allgather          256       7.0       894.3                111.8           499.7      4,934.1           142.5        187.5       0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c1-perlmutter-group_15 avg_step_time: 0.10132471950000001
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c1-perlmutter-group_15 communication_fraction: 72.99933409486445
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c1-perlmutter-group_15 moe_fraction: 11.665489383236443
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c1-perlmutter-group_15 total_communication_time: 2.2911973842773437
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c1-perlmutter-group_15 total_kernel_time: 13.144938412992644
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c1-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c1-perlmutter-group_15 load_imbalance_ratio: 20.09918015533866
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c1-perlmutter-group_15 dominant_kernel_concentration: 37.342118363584454
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c1-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c1-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c1-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c1-perlmutter-group_15 ttft: 0.1084502855
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c1-perlmutter-group_15 tpot: 0.10132471950000001
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c128-perlmutter-group_15 avg_step_time: 0.13949509625
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c128-perlmutter-group_15 communication_fraction: 57.979330475848606
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c128-perlmutter-group_15 moe_fraction: 23.889634860302525
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c128-perlmutter-group_15 total_communication_time: 0.4901745712890625
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c128-perlmutter-group_15 total_kernel_time: 3.342947574000101
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c128-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c128-perlmutter-group_15 load_imbalance_ratio: 1.4415077335506932
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c128-perlmutter-group_15 dominant_kernel_concentration: 22.1137517306449
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c128-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c128-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c128-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c128-perlmutter-group_15 ttft: 0.1079515675
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c128-perlmutter-group_15 tpot: 0.13949509625
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c16-perlmutter-group_15 avg_step_time: 0.10321453766666668
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c16-perlmutter-group_15 communication_fraction: 73.43343843489664
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c16-perlmutter-group_15 moe_fraction: 14.11295881621939
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c16-perlmutter-group_15 total_communication_time: 0.31932512109375
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c16-perlmutter-group_15 total_kernel_time: 1.6932819270000292
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c16-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c16-perlmutter-group_15 load_imbalance_ratio: 1.824244562749475
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c16-perlmutter-group_15 dominant_kernel_concentration: 29.00995499729274
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c16-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c16-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c16-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c16-perlmutter-group_15 ttft: 0.10782483425
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c16-perlmutter-group_15 tpot: 0.10321453766666668
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c2-perlmutter-group_15 avg_step_time: 0.10109496958333332
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c2-perlmutter-group_15 communication_fraction: 82.46111581383568
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c2-perlmutter-group_15 moe_fraction: 7.7595218557671
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c2-perlmutter-group_15 total_communication_time: 1.102493319091797
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c2-perlmutter-group_15 total_kernel_time: 5.4223201869998325
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c2-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c2-perlmutter-group_15 load_imbalance_ratio: 2.151471922006472
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c2-perlmutter-group_15 dominant_kernel_concentration: 46.20317188214862
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c2-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c2-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c2-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c2-perlmutter-group_15 ttft: 0.10786698874999999
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c2-perlmutter-group_15 tpot: 0.10109496958333332
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c256-perlmutter-group_15 avg_step_time: 0.10994161908333333
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c256-perlmutter-group_15 communication_fraction: 70.441629505978
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c256-perlmutter-group_15 moe_fraction: 16.071130359377882
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c256-perlmutter-group_15 total_communication_time: 0.388324384765625
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c256-perlmutter-group_15 total_kernel_time: 2.1517047479999922
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c256-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c256-perlmutter-group_15 load_imbalance_ratio: 1.7361487688014636
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c256-perlmutter-group_15 dominant_kernel_concentration: 32.44093315538863
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c256-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c256-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c256-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c256-perlmutter-group_15 ttft: 0.1074292075
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c256-perlmutter-group_15 tpot: 0.10994161908333333
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c32-perlmutter-group_15 avg_step_time: 0.10216351108333332
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c32-perlmutter-group_15 communication_fraction: 74.13366792787264
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c32-perlmutter-group_15 moe_fraction: 8.837041827200018
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c32-perlmutter-group_15 total_communication_time: 0.7694865378417969
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c32-perlmutter-group_15 total_kernel_time: 3.7283315440004046
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c32-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c32-perlmutter-group_15 load_imbalance_ratio: 4.888910232838338
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c32-perlmutter-group_15 dominant_kernel_concentration: 48.1708693233052
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c32-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c32-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c32-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c32-perlmutter-group_15 ttft: 0.10789440275
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c32-perlmutter-group_15 tpot: 0.10216351108333332
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c4-perlmutter-group_15 avg_step_time: 0.3478388949166667
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c4-perlmutter-group_15 communication_fraction: 77.77787770532038
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c4-perlmutter-group_15 moe_fraction: 10.921458783039165
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c4-perlmutter-group_15 total_communication_time: 0.595040671875
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c4-perlmutter-group_15 total_kernel_time: 3.034961250000133
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c4-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c4-perlmutter-group_15 load_imbalance_ratio: 7.041158246255389
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c4-perlmutter-group_15 dominant_kernel_concentration: 52.87165109603913
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c4-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c4-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c4-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c4-perlmutter-group_15 ttft: 0.10628956049999999
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c4-perlmutter-group_15 tpot: 0.3478388949166667
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c64-perlmutter-group_15 avg_step_time: 4.446746775416667
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c64-perlmutter-group_15 communication_fraction: 90.99839670436313
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c64-perlmutter-group_15 moe_fraction: 1.4165871107193186
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c64-perlmutter-group_15 total_communication_time: 10.000586658935546
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c64-perlmutter-group_15 total_kernel_time: 41.045481538
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c64-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c64-perlmutter-group_15 load_imbalance_ratio: 17.372996089977693
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c64-perlmutter-group_15 dominant_kernel_concentration: 92.84235773362755
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c64-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c64-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c64-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c64-perlmutter-group_15 ttft: 1.21170893775
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c64-perlmutter-group_15 tpot: 4.446746775416667
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c8-perlmutter-group_15 avg_step_time: 0.10919218141666666
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c8-perlmutter-group_15 communication_fraction: 80.19288913969179
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c8-perlmutter-group_15 moe_fraction: 10.84891493984911
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c8-perlmutter-group_15 total_communication_time: 0.47841362670898435
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c8-perlmutter-group_15 total_kernel_time: 2.3847331870000974
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c8-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c8-perlmutter-group_15 load_imbalance_ratio: 2.555780285139494
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c8-perlmutter-group_15 dominant_kernel_concentration: 33.421649069370766
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c8-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c8-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c8-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c8-perlmutter-group_15 ttft: 0.1068838195
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-allgather_reducescatter-c8-perlmutter-group_15 tpot: 0.10919218141666666
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c1-perlmutter-group_15 avg_step_time: 0.16153962125
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c1-perlmutter-group_15 communication_fraction: 55.25476965045726
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c1-perlmutter-group_15 moe_fraction: 12.52563162476242
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c1-perlmutter-group_15 total_communication_time: 1.5215596896972656
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c1-perlmutter-group_15 total_kernel_time: 11.15791342798683
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c1-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c1-perlmutter-group_15 load_imbalance_ratio: 38.51768361379363
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c1-perlmutter-group_15 dominant_kernel_concentration: 54.54640072519391
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c1-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c1-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: 0.01030984399943334
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c1-perlmutter-group_15 collective_vol_total_gb: 0.397828928
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c1-perlmutter-group_15 ttft: 0.16650077725
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c1-perlmutter-group_15 tpot: 0.16153962125
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c128-perlmutter-group_15 avg_step_time: 0.241170166
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c128-perlmutter-group_15 communication_fraction: 37.11190350419619
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c128-perlmutter-group_15 moe_fraction: 28.23905036606831
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c128-perlmutter-group_15 total_communication_time: 0.25803017211914064
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c128-perlmutter-group_15 total_kernel_time: 2.7666910320000926
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c128-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c128-perlmutter-group_15 load_imbalance_ratio: 1.204593799811566
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c128-perlmutter-group_15 dominant_kernel_concentration: 37.30523694414266
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c128-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c128-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: 0.3872704500536007
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c128-perlmutter-group_15 collective_vol_total_gb: 9.965544832
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c128-perlmutter-group_15 ttft: 0.16929432675
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c128-perlmutter-group_15 tpot: 0.241170166
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c16-perlmutter-group_15 avg_step_time: 0.4488633800833333
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c16-perlmutter-group_15 communication_fraction: 83.64635291385235
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c16-perlmutter-group_15 moe_fraction: 3.3508399057208824
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c16-perlmutter-group_15 total_communication_time: 1.5572121828613281
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c16-perlmutter-group_15 total_kernel_time: 6.748348604000191
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c16-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c16-perlmutter-group_15 load_imbalance_ratio: 12.267603654856762
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c16-perlmutter-group_15 dominant_kernel_concentration: 92.30182209774628
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c16-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c16-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: 0.25208145681363336
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c16-perlmutter-group_15 collective_vol_total_gb: 0.957660288
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c16-perlmutter-group_15 ttft: 2.72151908775
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c16-perlmutter-group_15 tpot: 0.4488633800833333
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c2-perlmutter-group_15 avg_step_time: 0.16206413758333332
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c2-perlmutter-group_15 communication_fraction: 54.00091729034656
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c2-perlmutter-group_15 moe_fraction: 16.892459472142
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c2-perlmutter-group_15 total_communication_time: 0.28516807202148436
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c2-perlmutter-group_15 total_kernel_time: 2.264952960999998
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c2-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c2-perlmutter-group_15 load_imbalance_ratio: 8.614897123338217
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c2-perlmutter-group_15 dominant_kernel_concentration: 50.36185257005782
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c2-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c2-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: 0.01030984399943334
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c2-perlmutter-group_15 collective_vol_total_gb: 0.44717824
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c2-perlmutter-group_15 ttft: 0.16068581599999998
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c2-perlmutter-group_15 tpot: 0.16206413758333332
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c256-perlmutter-group_15 avg_step_time: 0.16827402283333331
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c256-perlmutter-group_15 communication_fraction: 41.39054254629943
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c256-perlmutter-group_15 moe_fraction: 27.51722229724714
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c256-perlmutter-group_15 total_communication_time: 0.17605248901367188
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c256-perlmutter-group_15 total_kernel_time: 1.6824356869999861
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c256-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c256-perlmutter-group_15 load_imbalance_ratio: 1.4258946852939345
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c256-perlmutter-group_15 dominant_kernel_concentration: 41.85657427748109
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c256-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c256-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c256-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c256-perlmutter-group_15 ttft: 0.1667116015
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c256-perlmutter-group_15 tpot: 0.16827402283333331
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c32-perlmutter-group_15 avg_step_time: 0.16997468975
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c32-perlmutter-group_15 communication_fraction: 57.75986631377982
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c32-perlmutter-group_15 moe_fraction: 14.92224357739629
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c32-perlmutter-group_15 total_communication_time: 0.27882774609375
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c32-perlmutter-group_15 total_kernel_time: 1.9049747280000024
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c32-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c32-perlmutter-group_15 load_imbalance_ratio: 1.4597185587317043
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c32-perlmutter-group_15 dominant_kernel_concentration: 58.54728357320029
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c32-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c32-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: 0.00823563210071884
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c32-perlmutter-group_15 collective_vol_total_gb: 2.370452288
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c32-perlmutter-group_15 ttft: 0.16702467999999998
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c32-perlmutter-group_15 tpot: 0.16997468975
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c4-perlmutter-group_15 avg_step_time: 0.16634260975
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c4-perlmutter-group_15 communication_fraction: 58.71903289655803
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c4-perlmutter-group_15 moe_fraction: 15.61344052534259
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c4-perlmutter-group_15 total_communication_time: 0.3039926259765625
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c4-perlmutter-group_15 total_kernel_time: 2.0937705399998
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c4-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c4-perlmutter-group_15 load_imbalance_ratio: 5.251159209931077
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c4-perlmutter-group_15 dominant_kernel_concentration: 58.075636740982915
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c4-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c4-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: 0.01027194016120013
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c4-perlmutter-group_15 collective_vol_total_gb: 0.36379584
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c4-perlmutter-group_15 ttft: 0.16300325475
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c4-perlmutter-group_15 tpot: 0.16634260975
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c64-perlmutter-group_15 avg_step_time: 2.152088991083333
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c64-perlmutter-group_15 communication_fraction: 95.39268883489626
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c64-perlmutter-group_15 moe_fraction: 0.7948370916531359
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c64-perlmutter-group_15 total_communication_time: 17.78764141430664
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c64-perlmutter-group_15 total_kernel_time: 72.48741749100786
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c64-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c64-perlmutter-group_15 load_imbalance_ratio: 9.565003585866695
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c64-perlmutter-group_15 dominant_kernel_concentration: 98.15574628083012
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c64-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c64-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: 0.017644764903316217
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c64-perlmutter-group_15 collective_vol_total_gb: 6.618576576
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c64-perlmutter-group_15 ttft: 18.0158372515
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c64-perlmutter-group_15 tpot: 2.152088991083333
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c8-perlmutter-group_15 avg_step_time: 0.16582090266666666
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c8-perlmutter-group_15 communication_fraction: 53.01879651424557
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c8-perlmutter-group_15 moe_fraction: 20.029865647078882
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c8-perlmutter-group_15 total_communication_time: 0.16111509838867186
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c8-perlmutter-group_15 total_kernel_time: 1.232273986999993
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c8-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c8-perlmutter-group_15 load_imbalance_ratio: 2.318826427942661
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c8-perlmutter-group_15 dominant_kernel_concentration: 52.298465260064354
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c8-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c8-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: 0.01535147101014525
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c8-perlmutter-group_15 collective_vol_total_gb: 0.55120736
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c8-perlmutter-group_15 ttft: 0.16318373375
+  qwen3-30b-a3b-vllm-dp_4_tp_1_ep_4-nccl_alltoall-c8-perlmutter-group_15 tpot: 0.16582090266666666
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c128-perlmutter-group_15 avg_step_time: 1.0685713477916667
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c128-perlmutter-group_15 communication_fraction: 92.6195985290818
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c128-perlmutter-group_15 moe_fraction: 4.076994960538772
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c128-perlmutter-group_15 total_communication_time: 2.8894803406982423
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c128-perlmutter-group_15 total_kernel_time: 24.957351942999956
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c128-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c128-perlmutter-group_15 load_imbalance_ratio: 1.0641092031109147
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c128-perlmutter-group_15 dominant_kernel_concentration: 47.432215100529895
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c128-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c128-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c128-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c128-perlmutter-group_15 ttft: 0.1507424735
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c128-perlmutter-group_15 tpot: 1.0685713477916667
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c16-perlmutter-group_15 avg_step_time: 0.20246788154166667
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c16-perlmutter-group_15 communication_fraction: 92.53184441012971
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c16-perlmutter-group_15 moe_fraction: 3.721952553765129
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c16-perlmutter-group_15 total_communication_time: 0.947730423828125
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c16-perlmutter-group_15 total_kernel_time: 8.184256129000214
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c16-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c16-perlmutter-group_15 load_imbalance_ratio: 1.3245108684840488
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c16-perlmutter-group_15 dominant_kernel_concentration: 49.96923896979249
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c16-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c16-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c16-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c16-perlmutter-group_15 ttft: 0.13666368875
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c16-perlmutter-group_15 tpot: 0.20246788154166667
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c256-perlmutter-group_15 avg_step_time: 1.7460683997916668
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c256-perlmutter-group_15 communication_fraction: 93.27957404190244
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c256-perlmutter-group_15 moe_fraction: 3.6968070466176806
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c256-perlmutter-group_15 total_communication_time: 6.219697966308594
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c256-perlmutter-group_15 total_kernel_time: 53.34262605899842
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c256-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c256-perlmutter-group_15 load_imbalance_ratio: 1.0536490011310589
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c256-perlmutter-group_15 dominant_kernel_concentration: 45.32176816578335
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c256-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c256-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c256-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c256-perlmutter-group_15 ttft: 0.1311339315
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c256-perlmutter-group_15 tpot: 1.7460683997916668
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c32-perlmutter-group_15 avg_step_time: 0.26249694925
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c32-perlmutter-group_15 communication_fraction: 93.53542295750492
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c32-perlmutter-group_15 moe_fraction: 3.352176523043023
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c32-perlmutter-group_15 total_communication_time: 1.195051551635742
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c32-perlmutter-group_15 total_kernel_time: 10.211652925999687
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c32-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c32-perlmutter-group_15 load_imbalance_ratio: 1.4383350896637586
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c32-perlmutter-group_15 dominant_kernel_concentration: 47.87910564950337
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c32-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c32-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c32-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c32-perlmutter-group_15 ttft: 0.340634631375
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c32-perlmutter-group_15 tpot: 0.26249694925
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c4-perlmutter-group_15 avg_step_time: 1.2010393767222223
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c4-perlmutter-group_15 communication_fraction: 89.34036476688176
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c4-perlmutter-group_15 moe_fraction: 3.946253581732986
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c4-perlmutter-group_15 total_communication_time: 6.943991886596679
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c4-perlmutter-group_15 total_kernel_time: 62.011722746992575
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c4-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c4-perlmutter-group_15 load_imbalance_ratio: 99.96739463449616
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c4-perlmutter-group_15 dominant_kernel_concentration: 59.16145992860594
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c4-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c4-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c4-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c4-perlmutter-group_15 ttft: 0.13431901699999999
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c4-perlmutter-group_15 tpot: 1.2010393767222223
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c64-perlmutter-group_15 avg_step_time: 0.48754938087500005
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c64-perlmutter-group_15 communication_fraction: 92.29552158649432
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c64-perlmutter-group_15 moe_fraction: 4.158799451084147
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c64-perlmutter-group_15 total_communication_time: 1.732856874145508
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c64-perlmutter-group_15 total_kernel_time: 15.019726325999398
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c64-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c64-perlmutter-group_15 load_imbalance_ratio: 1.0602259479014893
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c64-perlmutter-group_15 dominant_kernel_concentration: 44.06005367451103
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c64-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c64-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c64-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c64-perlmutter-group_15 ttft: 0.125437925875
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c64-perlmutter-group_15 tpot: 0.48754938087500005
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c8-perlmutter-group_15 avg_step_time: 0.14611630425
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c8-perlmutter-group_15 communication_fraction: 91.62287077751216
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c8-perlmutter-group_15 moe_fraction: 4.016402164948488
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c8-perlmutter-group_15 total_communication_time: 1.421037586303711
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c8-perlmutter-group_15 total_kernel_time: 12.45812882900081
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c8-perlmutter-group_15 compute_comm_overlap: 0.0
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c8-perlmutter-group_15 load_imbalance_ratio: 3.6188878920492202
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c8-perlmutter-group_15 dominant_kernel_concentration: 49.437900551024605
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c8-perlmutter-group_15 bandwidth_utilization_allgather_group_6: nan
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c8-perlmutter-group_15 bandwidth_utilization_alltoall_group_6: nan
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c8-perlmutter-group_15 collective_vol_total_gb: 0.0
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c8-perlmutter-group_15 ttft: 0.136961382875
+  qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-allgather_reducescatter-c8-perlmutter-group_15 tpot: 0.14611630425
+
+[analyze] wrote /pscratch/sd/t/tog4/ep-bench/results_full/analysis
+total 881
+-rw-rw---- 1 tog4 tog4 129167 Dec  5 14:33 coarse_gpu-ep4-allgather.png
+-rw-rw---- 1 tog4 tog4 124445 Dec  5 14:33 coarse_gpu-ep4-alltoall.png
+-rw-rw---- 1 tog4 tog4 144985 Dec  5 14:33 coarse_gpu-ep8-allgather.png
+-rw-rw---- 1 tog4 tog4  97857 Dec  5 06:33 coarse_gpu-ep8-alltoall.png
+-rw-rw---- 1 tog4 tog4 149258 Dec  5 14:33 latency_vs_concurrency.png
+-rw-rw---- 1 tog4 tog4 105955 Dec  5 14:33 pareto_per_chip.png
+-rw-rw---- 1 tog4 tog4   9664 Dec  5 14:33 pareto_points.csv
+-rw-rw---- 1 tog4 tog4 109276 Dec  5 14:33 pareto_total.png
+-rw-rw---- 1 tog4 tog4  14276 Dec  5 14:33 summary.csv
+-rw-rw---- 1 tog4 tog4   8027 Dec  5 16:30 trace_metrics.csv

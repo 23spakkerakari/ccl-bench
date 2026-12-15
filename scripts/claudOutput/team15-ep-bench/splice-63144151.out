@@ -1,0 +1,22 @@
+[activate] gpu env /pscratch/sd/t/tog4/envs/ep-bench | HF_HOME=/pscratch/sd/t/tog4/ep-bench/huggingface | results -> /pscratch/sd/t/tog4/ep-bench/results
+[splice] benchmark numbers from /pscratch/sd/t/tog4/ep-bench/results_full/gpu-ep8-alltoall/20261206-213620-j62786854
+[splice] traces           from /pscratch/sd/t/tog4/ep-bench/results_full/gpu-ep8-alltoall/20261213-011009-j63100791
+c128.json c16.json c256.json c32.json c4.json c64.json c8.json 
+[splice] trace folder: qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-nccl_alltoall-c16-perlmutter-group_15 (8 kineto files)
+[splice] trace folder: qwen3-30b-a3b-vllm-dp_8_tp_1_ep_8-nccl_alltoall-c64-perlmutter-group_15 (8 kineto files)
+
+== summary_final.csv: run per setting, points
+setting            run                      
+gpu-ep4-allgather  20261205-005122-j62666748    [1, 2, 4, 8, 16, 32, 64, 128, 256]
+gpu-ep4-alltoall   20261205-005127-j62666749    [1, 2, 4, 8, 16, 32, 64, 128, 256]
+gpu-ep8-allgather  20261205-031656-j62666927          [4, 8, 16, 32, 64, 128, 256]
+gpu-ep8-alltoall   20261206-213620-j62786854          [4, 8, 16, 32, 64, 128, 256]
+
+== trace_metrics_final.csv: run per setting, points
+setting            run                      
+gpu-ep4-allgather  20261205-005122-j62666748    [1, 2, 4, 8, 16, 32, 64, 128, 256]
+gpu-ep4-alltoall   20261205-005127-j62666749    [1, 2, 4, 8, 16, 32, 64, 128, 256]
+gpu-ep8-allgather  20261205-031656-j62666927          [4, 8, 16, 32, 64, 128, 256]
+gpu-ep8-alltoall   20261213-011009-j63100791                              [16, 64]
+
+wrote /pscratch/sd/t/tog4/ep-bench/results_full/analysis/summary_final.csv and /pscratch/sd/t/tog4/ep-bench/results_full/analysis/trace_metrics_final.csv

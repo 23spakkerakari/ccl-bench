@@ -12,7 +12,7 @@ CONC="4 8 16 32 64 128 256"     # no c=1, c=2
 ACCT=m4999_g
 WALL=${WALL:-04:00:00}          # override: WALL=05:00:00 bash scripts/submit_ep8.sh ...
 SETTINGS=("$@")
-[ ${#SETTINGS[@]} -eq 0 ] && SETTINGS=(gpu-ep8-allgather gpu-ep8-alltoall)
+[ ${#SETTINGS[@]} -eq 0 ] && SETTINGS=(gpu-ep8-alltoall)
 
 for S in "${SETTINGS[@]}"; do
   sbatch -A $ACCT -N 2 -C "gpu&hbm80g" -t $WALL \

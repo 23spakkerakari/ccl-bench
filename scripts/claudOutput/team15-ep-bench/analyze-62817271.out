@@ -1,0 +1,3 @@
+[activate] gpu env /pscratch/sd/t/tog4/envs/ep-bench | HF_HOME=/pscratch/sd/t/tog4/ep-bench/huggingface | results -> /pscratch/sd/t/tog4/ep-bench/results
+[analyze] target=/pscratch/sd/t/tog4/ep-bench/results_full/gpu-ep8-alltoall/20261206-213620-j62786854 start=Mon Dec  7 08:50:29 AM PST 2026
+No bench/c*.json or bench/vc-*.json results under /pscratch/sd/t/tog4/ep-bench/results_full/gpu-ep8-alltoall/20261206-213620-j62786854
